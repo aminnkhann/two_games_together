@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شب‌های هامبورگ | اسم و فامیل + حدس تصویر (v18)</title>
+  <title>شب‌های هامبورگ | اسم و فامیل + حدس تصویر (v19)</title>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -1452,41 +1452,89 @@ const Pic = (() => {
 // ۱۰ کتگوری × ۵۰ آیتم = ۵۰۰ تصویر واقعی از ویکی‌پدیا
 // ساختار CATS: کلید -> [fa, en, de]
 const CATS = {}, A = [];
-{ let key, shared;
+{ let key, shared, group = 0;
   for (const line of `#animal~🐾 حیوان~🐾 Animal~🐾 Tier
 گوشت‌خوارم|دندان‌های تیزی دارم~I eat meat|I have sharp teeth~Ich fresse Fleisch|Ich habe scharfe Zähne
 Tiger~ببر|آب را دوست دارم و خوب شنا می‌کنم|روی بدنم خط‌های تیره دارم~Tiger|I like water and swim well|I have dark stripes~Tiger|Ich schwimme gern und gut|Ich habe dunkle Streifen
 Jaguar~جگوار|بیشتر در قاره‌ی آمریکا زندگی می‌کنم|درون بسیاری از لکه‌های حلقه‌ای‌ام نقطه دارم~Jaguar|I live mainly in the Americas|Many of my rosettes have dots inside~Jaguar|Ich lebe vor allem in Amerika|In vielen meiner Rosetten sind Punkte
 Cheetah~یوزپلنگ|از چشم‌هایم خط سیاهی پایین آمده|سریع‌ترین جانور خشکی هستم~Cheetah|Black tear lines run from my eyes|I am the fastest land animal~Gepard|Von meinen Augen laufen schwarze Tränenstreifen|Ich bin das schnellste Landtier
 Lion~شیر|گروهی زندگی می‌کنم|نرهای ما یال دارند~Lion|I live in groups|Our males have a mane~Löwe|Ich lebe in Rudeln|Unsere Männchen haben eine Mähne
-#car~🚗 خودرو~🚗 Car~🚗 Auto
-خودروی کوچک اروپایی هستم|طراحی‌ام کلاسیک شده است~I am a small European car|My design became a classic~Ich bin ein europäischer Kleinwagen|Mein Design ist ein Klassiker
-Volkswagen_Beetle~فولکس قورباغه‌ای|در آلمان ساخته و توسعه داده شدم|شکل گردم مرا معروف کرد~VW Beetle|I was developed in Germany|My round shape made me famous~VW Käfer|Ich wurde in Deutschland entwickelt|Meine runde Form machte mich berühmt
-Fiat_500~فیات ۵۰۰|اهل ایتالیا هستم|در اسمم یک عدد سه‌رقمی دارم~Fiat 500|I come from Italy|My name has a three-digit number~Fiat 500|Ich komme aus Italien|Mein Name enthält eine dreistellige Zahl
-Mini~مینی|اهل بریتانیا هستم|اسمم یعنی خیلی کوچک~Mini|I come from Britain|My name suggests something tiny~Mini|Ich komme aus Großbritannien|Mein Name klingt nach etwas Winzigem
-Citroën_2CV~سیتروئن ۲سی‌وی|اهل فرانسه هستم|در آلمانی به من «اردک» می‌گویند~Citroën 2CV|I come from France|Germans call me the duck~Citroën 2CV|Ich komme aus Frankreich|Man nennt mich Ente
+%بزرگ‌جثه‌ام|گیاه می‌خورم~I am a large animal|I eat plants~Ich bin ein großes Tier|Ich fresse Pflanzen
+Elephant~فیل|گوش‌های بزرگی دارم|خرطوم دارم~Elephant|I have big ears|I have a trunk~Elefant|Ich habe große Ohren|Ich habe einen Rüssel
+Giraffe~زرافه|زبان درازی دارم|گردنم خیلی بلند است~Giraffe|I have a long tongue|My neck is very long~Giraffe|Ich habe eine lange Zunge|Mein Hals ist sehr lang
+Hippopotamus~اسب آبی|روزها بیشتر در آب می‌مانم|دهانم خیلی باز می‌شود~Hippo|I spend the day in water|My mouth opens very wide~Flusspferd|Tagsüber liege ich im Wasser|Mein Maul geht sehr weit auf
+Rhinoceros~کرگدن|پوست کلفتی دارم|روی بینی‌ام شاخ دارم~Rhino|I have thick skin|I have a horn on my nose~Nashorn|Ich habe dicke Haut|Ich habe ein Horn auf der Nase
+%در آب زندگی می‌کنم|شناگر خوبی هستم~I live in water|I swim very well~Ich lebe im Wasser|Ich schwimme sehr gut
+Dolphin~دلفین|با پژواک صدا شکار می‌کنم|باهوش و بازیگوشم و پوزه‌ی کشیده دارم~Dolphin|I hunt using echoes|I am playful and have a long snout~Delfin|Ich jage mit Echoortung|Ich bin verspielt und habe eine lange Schnauze
+Shark~کوسه|با آبشش نفس می‌کشم|ردیف‌های زیادی دندان دارم~Shark|I breathe with gills|I have many rows of teeth~Hai|Ich atme mit Kiemen|Ich habe viele Zahnreihen
+Blue_whale~نهنگ آبی|غذایم جانوران ریز دریایی است|بزرگ‌ترین جانور زمینم~Blue whale|I eat tiny sea animals|I am the largest animal on Earth~Blauwal|Ich fresse winzige Meerestiere|Ich bin das größte Tier der Erde
+Orca~اورکا (نهنگ قاتل)|گروهی شکار می‌کنم|سیاه و سفیدم~Orca|I hunt in groups|I am black and white~Orca|Ich jage in Gruppen|Ich bin schwarz-weiß
+%پرنده هستم|تخم می‌گذارم~I am a bird|I lay eggs~Ich bin ein Vogel|Ich lege Eier
+Penguin~پنگوئن|خوب شنا می‌کنم|پرواز نمی‌کنم~Penguin|I swim very well|I cannot fly~Pinguin|Ich schwimme sehr gut|Ich kann nicht fliegen
+Owl~جغد|بیشتر شب‌ها بیدارم|سرم را خیلی می‌چرخانم~Owl|I am mostly awake at night|I can turn my head very far~Eule|Meist bin ich nachts wach|Ich drehe den Kopf sehr weit
+Flamingo~فلامینگو|اغلب روی یک پا می‌ایستم|رنگم صورتی است~Flamingo|I often stand on one leg|I am pink~Flamingo|Ich stehe oft auf einem Bein|Ich bin rosa
+Bald_eagle~عقاب سرسفید|چشم‌های بسیار تیزی دارم|نماد آمریکا هستم~Bald eagle|I have very sharp eyes|I am a symbol of the USA~Weißkopfseeadler|Ich habe sehr scharfe Augen|Ich bin ein Symbol der USA
+%پستاندارم و با دست‌هایم چیزها را می‌گیرم|بالا رفتن از درخت را بلدم~I am a mammal with gripping hands|I can climb trees~Ich bin ein Säugetier mit Greifhänden|Ich kann klettern
+Gorilla~گوریل|بیشتر گیاه می‌خورم|بزرگ‌ترین نخستی هستم~Gorilla|I eat mostly plants|I am the largest primate~Gorilla|Ich fresse vor allem Pflanzen|Ich bin der größte Primat
+Chimpanzee~شامپانزه|با ابزار غذا پیدا می‌کنم|از نزدیک‌ترین خویشاوندان انسانم~Chimpanzee|I use tools to get food|I am among humans' closest relatives~Schimpanse|Ich nutze Werkzeuge|Ich bin mit dem Menschen eng verwandt
+Orangutan~اورانگوتان|اهل آسیا هستم|موهای نارنجی دارم~Orangutan|I come from Asia|I have orange hair~Orang-Utan|Ich komme aus Asien|Ich habe orangefarbenes Fell
+Ring-tailed_lemur~لمور دم‌حلقه‌ای|اهل ماداگاسکارم|دمم حلقه‌های سیاه و سفید دارد~Ring-tailed lemur|I come from Madagascar|My tail has black and white rings~Katta|Ich komme aus Madagaskar|Mein Schwanz ist schwarz-weiß geringelt
 #landmark~🏛️ لندمارک~🏛️ Landmark~🏛️ Wahrzeichen
 گردشگران زیادی به دیدنم می‌آیند|سازه‌ای بلند هستم~Many tourists visit me|I am a tall structure~Viele Touristen besuchen mich|Ich bin ein hohes Bauwerk
 Eiffel_Tower~برج ایفل|برای یک نمایشگاه جهانی ساخته شدم|برج آهنی پاریس هستم~Eiffel Tower|I was built for a World's Fair|I am an iron tower in Paris~Eiffelturm|Ich wurde für eine Weltausstellung gebaut|Ich bin ein Eisenturm in Paris
 Statue_of_Liberty~مجسمه آزادی|هدیه‌ی فرانسه بودم|مشعلی در دست دارم~Statue of Liberty|I was a gift from France|I hold a torch~Freiheitsstatue|Ich war ein Geschenk Frankreichs|Ich halte eine Fackel
 Big_Ben~بیگ بن|کنار ساختمان پارلمان هستم|ساعت معروف لندنم~Big Ben|I stand beside a parliament|I am London's famous clock~Big Ben|Ich stehe an einem Parlament|Ich bin Londons berühmte Uhr
 Leaning_Tower_of_Pisa~برج پیزا|برج ناقوس ساخته شدم|به یک طرف کج هستم~Tower of Pisa|I was built as a bell tower|I lean to one side~Turm von Pisa|Ich wurde als Glockenturm gebaut|Ich stehe schief
+%بنایی بسیار قدیمی هستم|باستان‌شناسان مرا بررسی کرده‌اند~I am very old|Archaeologists have studied me~Ich bin sehr alt|Archäologen haben mich erforscht
+Great_Pyramid_of_Giza~اهرام جیزه|در آفریقا هستم|آرامگاه فرعون بوده‌ام~Giza Pyramid|I am in Africa|I was a pharaoh's tomb~Pyramide von Gizeh|Ich stehe in Afrika|Ich war das Grab eines Pharaos
+Colosseum~کولوسئوم|در اروپا هستم|گلادیاتورها در من می‌جنگیدند~Colosseum|I am in Europe|Gladiators fought inside me~Kolosseum|Ich stehe in Europa|In mir kämpften Gladiatoren
+Stonehenge~استون‌هنج|در انگلستان هستم|حلقه‌ای از سنگ‌های بزرگم~Stonehenge|I am in England|A circle of huge stones~Stonehenge|Ich stehe in England|Ein Kreis großer Steine
+Petra~پترا|در اردن هستم|در دل صخره تراشیده شده‌ام~Petra|I am in Jordan|I am carved into rock~Petra|Ich liege in Jordanien|Ich bin in Fels gehauen
+%بنایی باشکوه با معماری مشهورم|گنبد یا برج دارم~I am famous for my architecture|I have domes or towers~Ich bin für meine Architektur berühmt|Ich habe Kuppeln oder Türme
+Taj_Mahal~تاج محل|در هند هستم|آرامگاهی از مرمر سفیدم~Taj Mahal|I am in India|A white marble tomb~Taj Mahal|Ich stehe in Indien|Ein Grabmal aus weißem Marmor
+Hagia_Sophia~ایاصوفیه|در استانبول هستم|هم کلیسا بوده‌ام هم مسجد~Hagia Sophia|I am in Istanbul|I have been church and mosque~Hagia Sophia|Ich stehe in Istanbul|Ich war Kirche und Moschee
+Sagrada_Família~ساگرادا فامیلیا|در بارسلونا هستم|طرح گائودی‌ام~Sagrada Família|I am in Barcelona|Gaudí designed me~Sagrada Família|Ich stehe in Barcelona|Gaudí entwarf mich
+Cologne_Cathedral~کلیسای جامع کلن|در آلمان هستم|کنار رود راین‌ام~Cologne Cathedral|I am in Germany|I stand by the Rhine~Kölner Dom|Ich stehe in Deutschland|Ich stehe am Rhein
+%پل معروفی هستم|از روی آب می‌گذرم~I am a famous bridge|I cross water~Ich bin eine berühmte Brücke|Ich führe über Wasser
+Golden_Gate_Bridge~پل گلدن گیت|در سان‌فرانسیسکو هستم|رنگم نارنجی مایل به قرمز است~Golden Gate Bridge|I am in San Francisco|I am orange-red~Golden Gate Bridge|Ich stehe in San Francisco|Ich bin orangerot
+Tower_Bridge~تاور بریج|روی رود تیمز هستم|دو برج دارم و باز می‌شوم~Tower Bridge|I span the Thames|Two towers, and I open~Tower Bridge|Ich überspanne die Themse|Zwei Türme, und ich klappe auf
+Brooklyn_Bridge~پل بروکلین|در نیویورک هستم|طاق‌های سنگی نوک‌تیز دارم~Brooklyn Bridge|I am in New York|I have pointed stone arches~Brooklyn Bridge|Ich stehe in New York|Ich habe steinerne Spitzbögen
+Rialto_Bridge~پل ریالتو|در ونیز هستم|رویم مغازه دارد~Rialto Bridge|I am in Venice|Shops stand on me~Rialtobrücke|Ich stehe in Venedig|Auf mir sind Läden
+%مقصد گردشگری جهانی هستم|عکسم روی کارت‌پستال‌ها زیاد است~I am a world-famous sight|I appear on many postcards~Ich bin eine Weltattraktion|Ich bin auf vielen Postkarten
+Great_Wall_of_China~دیوار چین|در آسیا هستم|هزاران کیلومتر طول دارم~Great Wall|I am in Asia|I am thousands of km long~Chinesische Mauer|Ich bin in Asien|Ich bin Tausende km lang
+Machu_Picchu~ماچو پیچو|در پرو هستم|شهر اینکاها در کوهستانم~Machu Picchu|I am in Peru|An Inca city in the mountains~Machu Picchu|Ich liege in Peru|Eine Inkastadt in den Bergen
+Brandenburg_Gate~دروازه براندنبورگ|در آلمان هستم|نماد برلینم~Brandenburg Gate|I am in Germany|I am a symbol of Berlin~Brandenburger Tor|Ich stehe in Deutschland|Ich bin Berlins Wahrzeichen
+Sydney_Opera_House~اپرای سیدنی|کنار دریا هستم|سقفم شبیه بادبان است~Sydney Opera House|I stand by the sea|My roof looks like sails~Opernhaus Sydney|Ich stehe am Meer|Mein Dach gleicht Segeln
 #dessert~🍰 غذا و دسر~🍰 Food & Dessert~🍰 Essen & Dessert
 دسر معروفی هستم|اغلب کنار قهوه خورده می‌شوم~I am a famous dessert|I often go with coffee~Ich bin ein bekanntes Dessert|Man isst mich oft zum Kaffee
 Baklava~باقلوا|لایه‌های نازک و مغز آجیل دارم|با شربت یا عسل شیرین می‌شوم~Baklava|I have thin layers and nuts|I am soaked in syrup or honey~Baklava|Ich habe dünne Schichten und Nüsse|Ich bin in Sirup oder Honig getränkt
 Tiramisu~تیرامیسو|اهل ایتالیا هستم|ماسکارپونه و قهوه دارم~Tiramisu|I come from Italy|I contain mascarpone and coffee~Tiramisu|Ich komme aus Italien|Ich enthalte Mascarpone und Kaffee
 Cheesecake~چیزکیک|زیرم اغلب بیسکویت خردشده است|مایه‌ی اصلی‌ام پنیر نرم است~Cheesecake|My base is often crushed biscuits|My filling is soft cheese~Käsekuchen|Mein Boden besteht oft aus Keksen|Meine Füllung ist Frischkäse oder Quark
 Macaron~ماکارون|با پودر بادام و سفیده‌ی تخم‌مرغ درست می‌شوم|دو لایه‌ی رنگی با مغزی هستم~Macaron|I am made with almonds and egg white|Two colourful shells with a filling~Macaron|Ich bestehe aus Mandeln und Eiweiß|Zwei bunte Hälften mit Füllung
-#film~🎬 فیلم~🎬 Film~🎬 Film
-این تصویر به یک فیلم خیلی معروف مربوط است|این فیلم دنباله دارد~This picture belongs to a very famous film|The film has sequels~Das Bild gehört zu einem sehr berühmten Film|Der Film hat Fortsetzungen
-Hobbiton_Movie_Set~ارباب حلقه‌ها|داستان درباره‌ی سفری خطرناک است|یک حلقه باید نابود شود~The Lord of the Rings|It is about a dangerous journey|A ring must be destroyed~Der Herr der Ringe|Es geht um eine gefährliche Reise|Ein Ring muss zerstört werden
-Glenfinnan_Viaduct~هری پاتر|قهرمان به مدرسه‌ای خاص می‌رود|او یک جادوگر نوجوان است~Harry Potter|The hero attends a special school|He is a young wizard~Harry Potter|Der Held besucht eine besondere Schule|Er ist ein junger Zauberer
-Skellig_Michael~جنگ ستارگان|داستان در کهکشانی دور می‌گذرد|شمشیرهای نوری دارد~Star Wars|It is set in a distant galaxy|It has lightsabers~Star Wars|Es spielt in einer fernen Galaxis|Es gibt Lichtschwerter
-Rocky_Steps~راکی|قهرمان ورزشکاری اهل فیلادلفیاست|او بوکسور است~Rocky|The hero is an athlete from Philadelphia|He is a boxer~Rocky|Der Held ist ein Sportler aus Philadelphia|Er ist Boxer`.split('\n')) {
+%غذای اصلی معروفی هستم|در سراسر جهان مرا می‌شناسند~I am a famous meal|I am known worldwide~Ich bin ein bekanntes Gericht|Man kennt mich weltweit
+Pizza~پیتزا|اهل ایتالیا هستم|خمیر گرد با پنیر دارم~Pizza|I come from Italy|Round dough with cheese~Pizza|Ich komme aus Italien|Runder Teig mit Käse
+Sushi~سوشی|اهل ژاپن هستم|برنج سرکه‌دار دارم~Sushi|I come from Japan|I use vinegared rice~Sushi|Ich komme aus Japan|Ich habe gesäuerten Reis
+Hamburger~همبرگر|با دست خورده می‌شوم|گوشت لای نان گرد~Hamburger|You eat me with your hands|A patty in a bun~Hamburger|Man isst mich mit den Händen|Fleisch im Brötchen
+Paella~پائلا|اهل اسپانیا هستم|برنج زعفرانی در تابه‌ی پهن~Paella|I come from Spain|Saffron rice in a wide pan~Paella|Ich komme aus Spanien|Safranreis aus einer flachen Pfanne
+%از آرد درست می‌شوم|در نانوایی پیدایم می‌کنی~I am made from flour|You find me in bakeries~Ich bestehe aus Mehl|Man findet mich beim Bäcker
+Croissant~کروسان|لایه‌لایه و کره‌ای هستم|شکل هلال دارم~Croissant|I am flaky and buttery|I am crescent shaped~Croissant|Ich bin blättrig und buttrig|Ich bin halbmondförmig
+Pretzel~پرتزل|اغلب دانه‌ی نمک رویم است|خمیرم گره خورده است~Pretzel|I often carry coarse salt|I am twisted into a knot~Brezel|Oft habe ich grobes Salz|Ich bin zum Knoten geschlungen
+Baguette~باگت|نماد فرانسه هستم|دراز و باریکم~Baguette|I am a symbol of France|I am long and thin~Baguette|Ich bin ein Symbol Frankreichs|Ich bin lang und dünn
+Doughnut~دونات|شیرین و سرخ‌شده‌ام|اغلب وسطم سوراخ است~Doughnut|I am sweet and fried|I often have a hole~Donut|Ich bin süß und frittiert|Oft habe ich ein Loch
+%در خاورمیانه بسیار محبوبم|با نان هم خورده می‌شوم~I am popular in the Middle East|I go well with bread~Ich bin im Nahen Osten beliebt|Ich passe zu Brot
+Kebab~کباب|روی آتش پخته می‌شوم|گوشت به سیخ~Kebab|I am cooked over fire|Meat on a skewer~Kebab|Ich werde über Feuer gegart|Fleisch am Spieß
+Falafel~فلافل|در روغن سرخ می‌شوم|گلوله‌ی نخود یا باقلا~Falafel|I am deep fried|Balls of chickpeas or beans~Falafel|Ich werde frittiert|Bällchen aus Kichererbsen
+Hummus~حمص|نرم و کرمی هستم|نخود له‌شده با ارده~Hummus|I am smooth and creamy|Mashed chickpeas with tahini~Hummus|Ich bin cremig|Kichererbsen mit Tahin
+Dolma~دلمه|مواد داخلم پیچیده می‌شود|برگ مو یا سبزی پرشده~Dolma|My filling is wrapped inside|Stuffed leaves or vegetables~Dolma|Meine Füllung ist eingewickelt|Gefüllte Blätter oder Gemüse
+%خوراکی شیرینی هستم|با خمیر درست می‌شوم~I am a sweet treat|I am made from batter or dough~Ich bin eine Süßspeise|Ich entstehe aus Teig
+Waffle~وافل|در قالب داغ پخته می‌شوم|سطحم خانه‌خانه است~Waffle|I bake in a hot iron|I have a grid pattern~Waffel|Ich backe im heißen Eisen|Ich habe ein Gittermuster
+Crêpe~کرپ|اهل فرانسه هستم|خیلی نازکم و تا می‌شوم~Crêpe|I come from France|I am very thin and folded~Crêpe|Ich komme aus Frankreich|Ich bin hauchdünn und gefaltet
+Pancake~پنکیک|در تابه پخته می‌شوم|گرد و پف‌دارم و روی هم چیده می‌شوم~Pancake|I cook in a pan|Fluffy rounds in a stack~Pfannkuchen|Ich backe in der Pfanne|Rund und oft gestapelt
+Churro~چورو|در اسپانیا محبوبم|میله‌ی شیاردار سرخ‌شده‌ام~Churro|I am loved in Spain|A fried ridged stick~Churro|Ich bin in Spanien beliebt|Eine frittierte gerillte Stange`.split('\n')) {
     const p = line.split('~');
     if (line[0] === '#') { key = p[0].slice(1); CATS[key] = p.slice(1); shared = null; }
-    else if (!shared) shared = p.map(x => x.split('|'));
-    else A.push([p[0], key, p.slice(1).map((x, l) => { const [name, c3, c4] = x.split('|'); return [name, ...shared[l], c3, c4]; })]);
+    else if (!shared || line[0] === '%') { shared = p.map(x => x.replace('%', '').split('|')); group++; }
+    else A.push([p[0], key, p.slice(1).map((x, l) => { const [name, c3, c4] = x.split('|'); return [name, ...shared[l], c3, c4]; }), group]);
   }
 }
 
@@ -1601,11 +1649,11 @@ const ROUNDS = 10, SEC = 40, app = document.getElementById('picApp');
 let S = {}, G = null, key = '', seen = 0, img = null, imgFor = -1, revealSentFor = null;
 let picAvatar = P_AVATARS[0], picPhoto = '', victoryPlayedFor = null;
 
-try { S = JSON.parse(localStorage.getItem('pic_v18')) || {}; } catch {}
+try { S = JSON.parse(localStorage.getItem('pic_v19')) || {}; } catch {}
 if (S.lang === undefined) S.lang = 0;
 
 const t = () => UI[S.lang] || UI[0];
-const save = () => { try { localStorage.setItem('pic_v18', JSON.stringify(S)); } catch {} };
+const save = () => { try { localStorage.setItem('pic_v19', JSON.stringify(S)); } catch {} };
 const cleanName = s => String(s || '').trim().replace(/\s+/g, ' ');
 
 const api = async (path, method='GET', body) => {
@@ -1623,7 +1671,7 @@ const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(
 // گزینه‌های انحرافی هم‌دسته تا راهنمایی دسته جواب را لو ندهد
 function buildOptions(correctIdx) {
   const cat = A[correctIdx][1];
-  const sameCatPool = mix((BY_CAT[cat] || []).filter(x => x !== correctIdx));
+  const sameCatPool = mix((BY_CAT[cat] || []).filter(x => x !== correctIdx && A[x][3] === A[correctIdx][3]));
   const distractors = sameCatPool.slice(0, 3);
   if (distractors.length < 3) {
     const fallback = mix([...A.keys()].filter(x => x !== correctIdx && !distractors.includes(x)));
@@ -1807,7 +1855,6 @@ const cache = {};
 const tryImg = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = no; im.src = src; });
 function fetchImg(n) {
   return cache[n] ||= (async () => {
-    if (A[n][1] === 'film') { try { return await tryImg(`films/${A[n][0]}.jpg`); } catch {} }
     const d = await (await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(A[n][0])}`)).json();
     return tryImg(d.thumbnail?.source || d.originalimage?.source);
   })().catch(e => { delete cache[n]; throw e; });
