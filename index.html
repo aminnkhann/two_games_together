@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اسم و فامیل | شب بازی — اسم و فامیل + حدس تصویر (v12)</title>
+  <title>اسم و فامیل | شب بازی — اسم و فامیل + حدس تصویر (v14)</title>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -1372,9 +1372,94 @@ const A = [
  ['Koala',[['کوآلا','در استرالیا زندگی می‌کنم','برگ اکالیپتوس می‌خورم'],['Koala','I live in Australia','I eat eucalyptus leaves'],['Koala','Ich lebe in Australien','Ich fresse Eukalyptusblätter']]],
  ['Tiger',[['ببر','در آسیا زندگی می‌کنم','بزرگ‌ترین گربه‌سان راه‌راهم'],['Tiger','I live in Asia','I am a very big striped cat'],['Tiger','Ich lebe in Asien','Ich bin eine große gestreifte Katze']]]
 ];
+
+const UI = [
+  {
+    dir: 'rtl',
+    title: '🖼️ حدس تصویر',
+    hostBtn: '📺 ساخت بازی (تلویزیون)',
+    codeLabel: 'کد ۴ رقمی بازی',
+    codePh: 'مثلاً 1234',
+    nameLabel: 'نام شما',
+    namePh: 'اسم خودتان را بنویسید',
+    langLabel: 'زبان',
+    joinBtn: 'ورود به بازی',
+    backBtn: 'بازگشت به منو',
+    menuBtn: 'منو',
+    exitBtn: 'خروج',
+    startBtn: '▶️ شروع بازی',
+    revealBtn: '👁️ نمایش جواب',
+    nextBtn: '⏭️ تصویر بعدی',
+    finishBtn: '🏁 پایان و نتایج',
+    againBtn: '🔄 بازی دوباره',
+    endTitle: '🏁 پایان بازی',
+    lobbyCode: 'کد بازی:',
+    waiting: '⏳ منتظر شروع بازی از روی تلویزیون...',
+    source: 'تصویر: ویکی‌پدیا',
+    errInput: 'کد ۴ رقمی و نام را وارد کنید.',
+    errNotFound: 'بازی پیدا نشد.',
+    errPrefix: 'خطا: '
+  },
+  {
+    dir: 'ltr',
+    title: '🖼️ Guess the Picture',
+    hostBtn: '📺 Host Game (TV)',
+    codeLabel: '4-Digit Game Code',
+    codePh: 'e.g. 1234',
+    nameLabel: 'Your Name',
+    namePh: 'Enter your name',
+    langLabel: 'Language',
+    joinBtn: 'Join Game',
+    backBtn: 'Back to Menu',
+    menuBtn: 'Menu',
+    exitBtn: 'Exit',
+    startBtn: '▶️ Start Game',
+    revealBtn: '👁️ Show Answer',
+    nextBtn: '⏭️ Next Picture',
+    finishBtn: '🏁 Finish & Results',
+    againBtn: '🔄 Play Again',
+    endTitle: '🏁 Game Over',
+    lobbyCode: 'Game Code:',
+    waiting: '⏳ Waiting for the host to start on TV...',
+    source: 'Image: Wikipedia',
+    errInput: 'Please enter a 4-digit code and your name.',
+    errNotFound: 'Game not found.',
+    errPrefix: 'Error: '
+  },
+  {
+    dir: 'ltr',
+    title: '🖼️ Bilderraten',
+    hostBtn: '📺 Spiel erstellen (TV)',
+    codeLabel: '4-stelliger Spielcode',
+    codePh: 'z.B. 1234',
+    nameLabel: 'Dein Name',
+    namePh: 'Namen eingeben',
+    langLabel: 'Sprache',
+    joinBtn: 'Beitreten',
+    backBtn: 'Zurück zum Menü',
+    menuBtn: 'Menü',
+    exitBtn: 'Verlassen',
+    startBtn: '▶️ Spiel starten',
+    revealBtn: '👁️ Lösung zeigen',
+    nextBtn: '⏭️ Nächstes Bild',
+    finishBtn: '🏁 Ende & Ergebnis',
+    againBtn: '🔄 Nochmal spielen',
+    endTitle: '🏁 Spiel beendet',
+    lobbyCode: 'Spielcode:',
+    waiting: '⏳ Warte auf den Start am Fernseher...',
+    source: 'Bild: Wikipedia',
+    errInput: 'Bitte gib einen 4-stelligen Code und deinen Namen ein.',
+    errNotFound: 'Spiel nicht gefunden.',
+    errPrefix: 'Fehler: '
+  }
+];
+
 const ROUNDS = 10, SEC = 30, app = document.getElementById('picApp');
 let S = {}, G = null, key = '', seen = 0, img = null, imgFor = -1, revealSentFor = null;
 try { S = JSON.parse(sessionStorage.getItem('pic')) || {}; } catch {}
+if (S.lang === undefined) S.lang = 0;
+
+const t = () => UI[S.lang] || UI[0];
 const save = () => { try { sessionStorage.setItem('pic', JSON.stringify(S)); } catch {} };
 const api = async (path, method='GET', body) => {
   const r = await fetch(`${DB_BASE}/rooms/PIC_${S.code}${path}.json`, {
@@ -1385,54 +1470,110 @@ const api = async (path, method='GET', body) => {
   if (!r.ok) throw new Error('Firebase ' + r.status);
   return r.json();
 };
-const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-const scores = () => Object.entries(G.players || {}).map(([id, p]) => [p.name, Object.values(G.ans || {}).reduce((s, q) => s + (q?.[id]?.p || 0), 0)]).sort((a, b) => b[1] - a[1]);
-const board = () => scores().map(([n, s], i) => `<h3>${i ? '' : '🏆 '}${esc(n)}: ${s}</h3>`).join('');
+const scores = () => Object.entries(G?.players || {}).map(([id, p]) => [p.name, Object.values(G?.ans || {}).reduce((s, q) => s + (q?.[id]?.p || 0), 0)]).sort((a, b) => b[1] - a[1]);
+const board = () => scores().map(([n, s], i) => `<h3 style="margin:4px 10px;">${i ? '' : '🏆 '}${esc(n)}: ${s}</h3>`).join('');
 const fresh = () => ({ phase:'lobby', i:0, order: mix([...A.keys()]).slice(0, ROUNDS), ans:null });
 
 let shown = '';
 const put = h => { if (h !== shown) { shown = h; app.innerHTML = h; } };
-function home(code = '') {
-  shown = '';
-  app.innerHTML = `<div class="card" style="max-width:420px;margin:auto"><h2>🖼️ حدس تصویر</h2>
-  <button class="btn" onclick="Pic.host()">📺 ساخت بازی (تلویزیون)</button><hr style="border-color:var(--border);margin:14px 0;">
-  <input id="pCode" placeholder="کد بازی" value="${esc(code)}"><br><br><input id="pName" placeholder="اسم" maxlength="20"><br><br>
-  <select id="pLang"><option value="0">فارسی</option><option value="1">English</option><option value="2">Deutsch</option></select><br><br>
-  <div style="display:flex;gap:8px;justify-content:center;">
-    <button class="btn" onclick="Pic.join()">ورود</button>
-    <button class="btn btn-ghost" onclick="Pic.exit()">بازگشت به منو</button>
-  </div></div>`;
+
+function setLang(langIdx) {
+  const codeVal = document.getElementById('pCode')?.value || '';
+  const nameVal = document.getElementById('pName')?.value || '';
+  S.lang = +langIdx || 0;
+  save();
+  if (!S.code) home(codeVal, nameVal);
+  else render();
 }
+
+function home(code = '', name = '') {
+  shown = '';
+  const u = t();
+  app.setAttribute('dir', u.dir);
+  app.innerHTML = `<div class="card" dir="${u.dir}" style="max-width:440px;margin:20px auto;text-align:${u.dir === 'rtl' ? 'right' : 'left'};">
+    <h2 style="margin-top:0;text-align:center;">${u.title}</h2>
+    <div style="margin-bottom:12px;">
+      <label>${u.langLabel}</label>
+      <select id="pLang" onchange="Pic.setLang(this.value)">
+        <option value="0" ${S.lang === 0 ? 'selected' : ''}>فارسی</option>
+        <option value="1" ${S.lang === 1 ? 'selected' : ''}>English</option>
+        <option value="2" ${S.lang === 2 ? 'selected' : ''}>Deutsch</option>
+      </select>
+    </div>
+    <button class="btn" style="width:100%;" onclick="Pic.host()">${u.hostBtn}</button>
+    <hr style="border-color:var(--border);margin:16px 0;">
+    <div style="margin-bottom:10px;">
+      <label>${u.codeLabel}</label>
+      <input id="pCode" placeholder="${u.codePh}" value="${esc(code)}" inputmode="numeric" maxlength="4">
+    </div>
+    <div style="margin-bottom:14px;">
+      <label>${u.nameLabel}</label>
+      <input id="pName" placeholder="${u.namePh}" value="${esc(name)}" maxlength="20">
+    </div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-success" style="flex:1;" onclick="Pic.join()">${u.joinBtn}</button>
+      <button class="btn btn-ghost" onclick="Pic.exit()">${u.backBtn}</button>
+    </div>
+  </div>`;
+}
+
 async function host() {
-  S = { host:true, code: String(Math.floor(1000 + Math.random() * 9000)) };
+  const prevLang = S.lang || 0;
+  S = { host:true, code: String(Math.floor(1000 + Math.random() * 9000)), lang: prevLang };
   revealSentFor = null;
   await api('', 'PUT', fresh()); save(); poll(true);
 }
+
 async function join() {
-  const name = pName.value.trim(), code = pCode.value.trim();
-  if (!name || !/^\d{4}$/.test(code)) return alert('کد ۴ رقمی و اسم را وارد کن');
-  S = { code, id: 'p' + Math.random().toString(36).slice(2, 9), lang: +pLang.value };
-  if (!await api('/phase')) { S = {}; return alert('بازی پیدا نشد'); }
+  const u = t();
+  const name = document.getElementById('pName').value.trim();
+  const code = document.getElementById('pCode').value.trim();
+  if (!name || !/^\d{4}$/.test(code)) return alert(u.errInput);
+  S = { code, id: 'p' + Math.random().toString(36).slice(2, 9), lang: S.lang || 0 };
+  if (!await api('/phase')) { S = { lang: S.lang }; return alert(u.errNotFound); }
   await api(`/players/${S.id}`, 'PUT', { name }); save(); poll(true);
 }
+
 async function start(i) {
   revealSentFor = null;
-  await api('', 'PATCH', {
-    phase:'play', i, started: Date.now(),
-    opts: mix([G.order[i], ...mix([...A.keys()].filter(x => x !== G.order[i])).slice(0, 3)])
-  });
+  const opts = mix([G.order[i], ...mix([...A.keys()].filter(x => x !== G.order[i])).slice(0, 3)]);
+  const started = Date.now();
+  G = { ...G, phase:'play', i, started, opts };
+  shown = '';
+  render();
+  await api('', 'PATCH', { phase:'play', i, started, opts });
+  poll(true);
 }
-const next = () => G.i + 1 < G.order.length ? start(G.i + 1) : api('', 'PATCH', { phase:'end' });
-const revealNow = () => { revealSentFor = G.started; return api('', 'PATCH', { phase:'reveal' }); };
+
+const next = () => G.i + 1 < G.order.length ? start(G.i + 1) : finishGame();
+async function finishGame() {
+  G = { ...G, phase:'end' };
+  shown = '';
+  render();
+  await api('', 'PATCH', { phase:'end' });
+  poll(true);
+}
+async function revealNow() {
+  if (!G) return;
+  revealSentFor = G.started;
+  G = { ...G, phase:'reveal' };
+  shown = '';
+  render();
+  await api('', 'PATCH', { phase:'reveal' });
+  poll(true);
+}
 const again = () => { revealSentFor = null; return api('', 'PATCH', fresh()); };
+
 async function pick(o) {
   const i = G.i;
   const startTime = G.started || seen || Date.now();
-  const t = Math.max(0, (Date.now() - startTime) / 1000);
-  const a = { c:o, p: o === G.order[i] ? 100 + Math.round(Math.max(0, SEC - t) * 5) : 0 };
+  const elapsed = Math.max(0, (Date.now() - startTime) / 1000);
+  const a = { c:o, p: o === G.order[i] ? 100 + Math.round(Math.max(0, SEC - elapsed) * 5) : 0 };
   await api(`/ans/${i}/${S.id}`, 'PUT', a); poll(true);
 }
+
 async function loadImg(n) {
   imgFor = n; img = null;
   try {
@@ -1443,6 +1584,7 @@ async function loadImg(n) {
     im.src = d.thumbnail.source;
   } catch { imgFor = -1; }
 }
+
 function draw() {
   const cv = document.getElementById('pCanvas'); if (!cv || !G || !img) return;
   const k = G.phase === 'play' ? Math.min(1, (Date.now() - (G.started || Date.now())) / (SEC * 1000)) : 1;
@@ -1451,6 +1593,7 @@ function draw() {
   cv.width = w; cv.height = h;
   cv.getContext('2d').drawImage(img, 0, 0, w, h);
 }
+
 function updateHostTick() {
   if (!S.host || !G || G.phase !== 'play') return;
   const left = Math.max(0, Math.ceil(SEC - (Date.now() - (G.started || Date.now())) / 1000));
@@ -1460,55 +1603,87 @@ function updateHostTick() {
   const count = Object.keys(G.players || {}).length;
   const allAnswered = count > 0 && Object.keys(G.ans?.[G.i] || {}).length >= count;
   if ((left === 0 || allAnswered) && revealSentFor !== G.started) {
-    revealSentFor = G.started;
-    api('', 'PATCH', { phase:'reveal' }).catch(() => { revealSentFor = null; });
+    revealNow().catch(() => { revealSentFor = null; });
   }
 }
+
 function render() {
   if (!G) return;
+  const u = t();
+  app.setAttribute('dir', u.dir);
   const n = G.order[G.i], mine = G.ans?.[G.i]?.[S.id], count = Object.keys(G.players || {}).length;
   if (S.host) {
     if (G.phase === 'play' || G.phase === 'reveal') {
       if (imgFor !== n) loadImg(n);
       const left = Math.max(0, Math.ceil(SEC - (Date.now() - (G.started || Date.now())) / 1000));
+      const isLast = G.i + 1 >= G.order.length;
       const headStatus = G.phase === 'play'
         ? `<span id="picTimer">⏱ ${left}</span>`
         : '✅ ' + esc(A[n][1].map(l => l[0]).join(' · '));
       const actionBtn = G.phase === 'reveal'
-        ? '<button class="btn" onclick="Pic.next()">⏭️ تصویر بعدی</button>'
-        : '<button class="btn btn-ghost btn-sm" onclick="Pic.revealNow()">👁️ نمایش جواب</button>';
-      put(`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;align-items:center;margin-bottom:8px;">
-        <h2 style="margin:0;">${G.i + 1}/${G.order.length} ${headStatus}</h2>
-        ${actionBtn}
-        <button class="btn btn-ghost btn-sm" onclick="Pic.exit()">منو</button>
+        ? `<button class="btn btn-success" onclick="Pic.next()">${isLast ? u.finishBtn : u.nextBtn}</button>`
+        : `<button class="btn" onclick="Pic.revealNow()">${u.revealBtn}</button>`;
+      put(`<div dir="${u.dir}" style="position:sticky;top:0;z-index:10;background:rgba(11,22,15,.92);backdrop-filter:blur(10px);padding:10px 12px;border-bottom:1px solid var(--border);margin:-16px -16px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center;">
+        <button class="btn btn-ghost btn-sm" onclick="Pic.exit()">${u.menuBtn}</button>
+        <h2 style="margin:0;flex:1;text-align:center;">${G.i + 1}/${G.order.length} ${headStatus}</h2>
+        <div style="width:52px;"></div>
       </div>
-      <canvas id="pCanvas" style="width:min(90vw,100vh);max-height:52vh;object-fit:contain;image-rendering:pixelated"></canvas>
-      <p class="muted" style="margin:6px 0;">تصویر: ویکی‌پدیا</p>
-      ${G.phase === 'reveal' ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">${board()}</div>` : ''}`);
+      <div dir="ltr" style="display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;">
+        <div style="flex:1;min-width:260px;display:flex;flex-direction:column;align-items:center;">
+          <canvas id="pCanvas" style="width:min(70vw,82vh);max-height:60vh;object-fit:contain;image-rendering:pixelated;border-radius:12px;"></canvas>
+          <p class="muted" style="margin:6px 0;">${u.source}</p>
+        </div>
+        <div style="position:fixed;right:20px;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:12px;align-items:stretch;">
+          ${actionBtn}
+        </div>
+      </div>
+      ${G.phase === 'reveal' ? `<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:8px;">${board()}</div>` : ''}`);
       draw();
-    } else put(G.phase === 'end'
-      ? `<h1>پایان</h1>${board()}<div style="display:flex;gap:8px;justify-content:center;"><button class="btn" onclick="Pic.again()">بازی دوباره</button><button class="btn btn-ghost" onclick="Pic.exit()">منو</button></div>`
-      : `<h1>کد: ${esc(S.code)}</h1><div class="qr-box" id="pQr"></div>${Object.values(G.players || {}).map(p => `<h3>${esc(p.name)}</h3>`).join('')}<div style="display:flex;gap:8px;justify-content:center;"><button class="btn" onclick="Pic.start(0)" ${count ? '' : 'disabled'}>شروع</button><button class="btn btn-ghost" onclick="Pic.exit()">منو</button></div>`);
+    } else if (G.phase === 'end') {
+      put(`<div dir="${u.dir}">
+        <h1>${u.endTitle}</h1>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-bottom:16px;">${board()}</div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-success" onclick="Pic.again()">${u.againBtn}</button>
+          <button class="btn btn-ghost" onclick="Pic.exit()">${u.menuBtn}</button>
+        </div>
+      </div>`);
+    } else {
+      put(`<div dir="${u.dir}">
+        <h1>${u.lobbyCode} ${esc(S.code)}</h1>
+        <div class="qr-box" id="pQr"></div>
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:10px 0;">
+          ${Object.values(G.players || {}).map(p => `<span class="badge live" style="font-size:1rem;padding:6px 12px;">${esc(p.name)}</span>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;">
+          <button class="btn btn-success" onclick="Pic.start(0)" ${count ? '' : 'disabled'}>${u.startBtn}</button>
+          <button class="btn btn-ghost" onclick="Pic.exit()">${u.menuBtn}</button>
+        </div>
+      </div>`);
+    }
     const q = document.getElementById('pQr');
     if (q && !q.firstChild && window.QRCode) new QRCode(q, { text: `${location.href.split(/[?#]/)[0]}?pic=${S.code}`, width:180, height:180 });
   } else {
-    const L = S.lang || 0, dir = L ? 'ltr' : 'rtl';
+    const L = S.lang || 0;
     if (G.phase === 'play') {
       if (key !== G.started) { key = G.started; seen = G.started || Date.now(); }
       const showSecond = (Date.now() - (G.started || seen)) > 12000;
       const clues = A[n][1][L].slice(1, showSecond ? 3 : 2);
-      put(`<div dir="${dir}" style="max-width:480px;margin:auto;">
+      put(`<div dir="${u.dir}" style="max-width:480px;margin:auto;">
         ${clues.map(c => `<div class="info-box">${esc(c)}</div>`).join('')}
         ${(G.opts || []).map(o => `<p><button class="btn ${mine && mine.c !== o ? 'btn-ghost' : ''}" style="width:100%" ${mine ? 'disabled' : ''} onclick="Pic.pick(${o})">${esc(A[o][1][L][0])}</button></p>`).join('')}
-        <button class="btn btn-ghost btn-sm" onclick="Pic.exit()">خروج</button>
+        <button class="btn btn-ghost btn-sm" onclick="Pic.exit()">${u.exitBtn}</button>
       </div>`);
     } else if (G.phase === 'reveal') {
-      put(`<h1 dir="${dir}">${mine?.p ? '✅ +' + mine.p : '❌'}</h1><h2>${esc(A[n][1][L][0])}</h2>`);
+      put(`<div dir="${u.dir}"><h1>${mine?.p ? '✅ +' + mine.p : '❌'}</h1><h2>${esc(A[n][1][L][0])}</h2></div>`);
+    } else if (G.phase === 'end') {
+      put(`<div dir="${u.dir}"><h1>${u.endTitle}</h1>${board()}<button class="btn btn-ghost" onclick="Pic.exit()">${u.backBtn}</button></div>`);
     } else {
-      put(G.phase === 'end' ? `<h1>🏁</h1>${board()}<button class="btn btn-ghost" onclick="Pic.exit()">بازگشت به منو</button>` : '<h2>⏳ 📺</h2><button class="btn btn-ghost btn-sm" onclick="Pic.exit()">خروج</button>');
+      put(`<div dir="${u.dir}"><h2>${u.waiting}</h2><button class="btn btn-ghost btn-sm" onclick="Pic.exit()">${u.exitBtn}</button></div>`);
     }
   }
 }
+
 let timer = null, tickTimer = null, busy = false, last = '';
 async function poll(force) {
   if (!timer) timer = setInterval(poll, 1000);
@@ -1519,25 +1694,26 @@ async function poll(force) {
     G = await api('');
     const sig = JSON.stringify(G);
     const showSecondClue = !S.host && G && G.phase === 'play' && (Date.now() - (G.started || seen)) > 12000;
-    const stamp = sig + '|' + showSecondClue + '|' + (force || '');
+    const stamp = sig + '|' + S.lang + '|' + showSecondClue + '|' + (force || '');
     if (stamp !== last) { last = stamp; render(); }
     updateHostTick();
   } catch {} finally { busy = false; }
 }
+
 function open() { gameMenu.style.display = 'none'; app.classList.remove('hidden'); S.code ? poll(true) : home(); }
 function exit() {
   clearInterval(timer); timer = null;
   clearInterval(tickTimer); tickTimer = null;
-  S = {}; save();
+  S = { lang: S.lang || 0 }; save();
   app.classList.add('hidden');
   gameMenu.style.display = 'flex';
 }
 const q = new URLSearchParams(location.search);
-if (q.get('pic')) { if (S.code !== q.get('pic') || S.host) S = {}; open(); if (!S.code) home(q.get('pic')); }
+if (q.get('pic')) { if (S.code !== q.get('pic') || S.host) S = { lang: S.lang || 0 }; open(); if (!S.code) home(q.get('pic')); }
 else if (S.code) open();
 else if (q.get('room')) gameMenu.style.display = 'none';
-const safe = f => (...a) => f(...a).catch(e => alert('خطا: ' + e.message));
-return { open, exit, host: safe(host), join: safe(join), start: safe(start), next: safe(next), revealNow: safe(revealNow), again: safe(again), pick: safe(pick) };
+const safe = f => (...a) => f(...a).catch(e => alert(t().errPrefix + e.message));
+return { open, exit, setLang, host: safe(host), join: safe(join), start: safe(start), next: safe(next), revealNow: safe(revealNow), again: safe(again), pick: safe(pick) };
 })();
 </script>
 </body>
