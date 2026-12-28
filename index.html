@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>شب‌های هامبورگ | اسم و فامیل + حدس تصویر (v19)</title>
+  <title>شب‌های هامبورگ | اسم و فامیل + حدس تصویر (v21)</title>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
@@ -1444,6 +1444,7 @@ window.addEventListener('DOMContentLoaded', () => {
   <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;">
     <button class="btn" style="padding:13px 26px;font-size:1.05rem;" onclick="gameMenu.style.display='none'">🔤 اسم و فامیل</button>
     <button class="btn btn-success" style="padding:13px 26px;font-size:1.05rem;" onclick="Pic.open()">🖼️ حدس تصویر</button>
+    <button class="btn" id="wOpen">🌍 کشورها</button>
   </div>
 </div>
 <div id="picApp" class="hidden" style="position:fixed;inset:0;z-index:40;overflow:auto;background:#0b160f;padding:16px;text-align:center;"></div>
@@ -2026,6 +2027,149 @@ const safe = f => (...a) => f(...a).catch(e => alert(t().errPrefix + e.message))
 return { open, exit, setLang, pickPicAvatar, handlePicPhoto, host: safe(host), join: safe(join), start: safe(start), next: safe(next), revealNow: safe(revealNow), again: safe(again), pick: safe(pick) };
 })();
 </script>
+<div id="wApp" class="hidden" style="position:fixed;inset:0;z-index:60;overflow:auto;background:#1c1310;padding:16px;text-align:center;"></div>
+<script>
+(() => {
+const SYM = 'au:Kangaroo ca:Maple_leaf cn:Giant_panda nl:Tulip lb:Cedrus_libani nz:Kiwi_(bird) ir:Lion_and_Sun il:Star_of_David us:Bald_eagle jp:Cherry_blossom ie:Shamrock fr:Eiffel_Tower it:Colosseum in:Taj_Mahal mx:Sombrero ru:Matryoshka_doll eg:Great_Pyramid_of_Giza gb:Big_Ben gr:Parthenon es:Flamenco cl:Moai br:Christ_the_Redeemer_(statue) ch:Matterhorn dk:The_Little_Mermaid_(statue) sg:Merlion jo:Petra kh:Angkor_Wat ae:Burj_Khalifa'.split(' ').map(x => x.split(':'));
+const REG = ['de fr it es gb pt nl be ch at se no dk fi pl gr ie ua ru cz hu ro bg hr rs si ee lv lt is al ad',
+ 'cn jp kr in ir il tr sa ae iq jo lb af pk bd np lk th vn id my ph sg kh la mm mn kz uz bt mv qa am az ge',
+ 'eg ma dz tn ly sd et ke tz ug ng gh ci sn ml cm za zw zm ao mz mg na bw so er rw mu',
+ 'us ca mx br ar cl co pe ve ec bo py uy cu do jm cr pa gt hn', 'au nz fj pg vu ws ki'].map(r => r.split(' '));
+const FLAGS = REG.flat(), EASY = 'de fr it es gb us ca br ar cn jp in ir il tr ch se gr pt nl mx za au ru kr eg sa'.split(' ');
+const SEC = 20, app = document.getElementById('wApp'), menu = document.getElementById('gameMenu');
+let S = {}, G = null, timer = null, busy = false, shown = '';
+try { S = JSON.parse(localStorage.getItem('world')) || {}; } catch {}
+const save = () => localStorage.setItem('world', JSON.stringify(S));
+const api = async (path, method = 'GET', body) => {
+  const r = await fetch(`${DB_BASE}/rooms/W_${S.code}${path}.json`, { method, body: body && JSON.stringify(body) });
+  if (!r.ok) throw new Error('Firebase ' + r.status); return r.json();
+};
+const esc = t => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const mix = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+const cname = (c, l) => new Intl.DisplayNames([l], { type: 'region' }).of(c.toUpperCase());
+const put = h => { if (h === shown) return false; shown = h; app.innerHTML = h; return true; };
+const btn = (t, a, cls = '') => `<button class="btn ${cls}" data-a="${a}">${t}</button>`;
+const active = () => Object.entries(G.players || {}).filter(([, p]) => !p.left);
+const board = () => Object.entries(G.players || {}).map(([id, p]) => [p.name, Object.values(G.ans || {}).reduce((s, q) => s + (q?.[id]?.p || 0), 0)])
+  .sort((a, b) => b[1] - a[1]).map(([n, s], i) => `<h3>${i ? '' : '🏆 '}${esc(n)}: ${s}</h3>`).join('');
+// ۵ نماد، ۵ پرچم آشنا، ۵ پرچم سخت (امتیاز دو برابر)
+function deck() {
+  const four = (c, pool) => mix([c, ...mix(pool.filter(x => x !== c)).slice(0, 3)]);
+  const sym = mix(SYM).slice(0, 5).map(([c, w]) => ({ c, w, o: four(c, SYM.map(x => x[0])) }));
+  const flag = list => mix(list).slice(0, 5).map(c => ({ c, o: four(c, REG.find(r => r.includes(c))) }));
+  return [...sym, ...flag(EASY), ...flag(FLAGS.filter(c => !EASY.includes(c)))];
+}
+const fresh = () => ({ phase: 'lobby', i: 0, deck: deck(), ans: {} });
+const start = i => api('', 'PATCH', { phase: 'play', i, started: Date.now(), end: Date.now() + SEC * 1000, stage: 0 });
+function home(code = '') {
+  put(`<div class="card" style="max-width:420px;margin:auto"><h2>🌍 کشورها</h2>${btn('📺 ساخت بازی (تلویزیون)', 'host')}<hr>
+  <input id="wCode" inputmode="numeric" placeholder="کد بازی" value="${esc(code)}"><br><br><input id="wName" placeholder="اسم" maxlength="20"><br><br>
+  <select id="wLang"><option value="fa">فارسی</option><option value="en">English</option><option value="de">Deutsch</option></select><br><br>
+  ${btn('ورود', 'join')} ${btn('منو', 'exit', 'btn-ghost')}</div>`);
+}
+const imgs = {};
+function image(q) {
+  const k = q.w || q.c;
+  if (!imgs[k]) {
+    const im = imgs[k] = new Image();
+    im.style.cssText = 'display:block;max-width:90vw;max-height:55vh;' + (q.w ? '' : 'width:640px;');
+    im.onerror = () => setTimeout(() => delete imgs[k], 2000);
+    if (!q.w) im.src = `https://flagcdn.com/w640/${q.c}.png`;
+    else fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(q.w)}`).then(r => r.json()).then(d => { im.src = d.thumbnail.source; }).catch(im.onerror);
+  }
+  return imgs[k];
+}
+let tiles = [], tileFor = '';
+function paint(q) {
+  const box = document.getElementById('wPic'); if (!box) return;
+  const im = image(q); if (box.firstChild !== im) box.prepend(im);
+  if (tileFor !== G.started) { tileFor = G.started; tiles = mix([...Array(24).keys()]); }
+  const open = G.phase === 'play' ? Math.floor((Date.now() - G.started) / (SEC * 800) * 24) + 2 : 24;
+  box.lastChild !== im && box.lastChild.remove();
+  const cover = document.createElement('div');
+  cover.style.cssText = 'position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr)';
+  cover.innerHTML = [...Array(24).keys()].map(n => `<div style="background:${tiles.indexOf(n) < open ? 'transparent' : '#6b4a2e'}"></div>`).join('');
+  box.append(cover);
+}
+function render() {
+  if (!G) return;
+  const q = G.deck[G.i], double = G.i >= 10, count = active().length;
+  const stageName = G.i < 5 ? '🦘 نماد' : double ? '🔥 پرچم سخت ×۲' : '🏳️ پرچم';
+  if (S.host) {
+    if (G.phase === 'lobby') {
+      if (put(`<h1>کد: ${S.code}</h1><div class="qr-box" id="wQr"></div>${active().map(([, p]) => `<h3>${esc(p.name)}</h3>`).join('')}${count ? btn('▶️ شروع', 'start') : ''} ${btn('منو', 'exit', 'btn-ghost')}`) && window.QRCode)
+        new QRCode(document.getElementById('wQr'), { text: `${location.href.split(/[?#]/)[0]}?w=${S.code}`, width: 180, height: 180 });
+    } else if (G.phase === 'end') put(`<h1>پایان</h1>${board()}${btn('بازی دوباره', 'again')} ${btn('منو', 'exit', 'btn-ghost')}`);
+    else {
+      const left = G.phase === 'play' ? Math.max(0, Math.ceil((G.end - Date.now()) / 1000)) : '✅ ' + cname(q.c, 'fa') + ' · ' + cname(q.c, 'en');
+      put(`<h2>${G.i + 1}/15 ${stageName}</h2><h2 id="wLeft"></h2><div id="wPic" style="position:relative;display:inline-block"></div>
+      <p>${active().map(([id, p]) => `${G.ans?.[G.i]?.[id] ? '✅' : '⏳'} ${esc(p.name)}`).join('　')}</p>${G.phase === 'reveal' ? board() + btn('بعدی', 'next') : ''} ${btn('منو', 'exit', 'btn-ghost')}`);
+      document.getElementById('wLeft').textContent = G.phase === 'play' ? '⏱ ' + left : left;
+      paint(q);
+      if (i1 !== G.i + 1) { i1 = G.i + 1; if (G.deck[i1]) image(G.deck[i1]); }
+    }
+  } else {
+    const L = S.lang, dir = L === 'fa' ? 'rtl' : 'ltr', mine = G.ans?.[G.i]?.[S.id];
+    const body = G.phase === 'play' ? `<h3>${stageName} ⭐ ${(40 - 10 * (G.stage || 0)) * (double ? 2 : 1)}</h3>${q.o.map(c => `<p><button class="btn ${mine && mine.c !== c ? 'btn-ghost' : ''}" style="width:100%" data-a="pick" data-c="${c}" ${mine ? 'disabled' : ''}>${cname(c, L)}</button></p>`).join('')}`
+      : G.phase === 'reveal' ? `<h1>${mine?.p ? '✅ +' + mine.p : '❌'}</h1><h2>${cname(q.c, L)}</h2>` : G.phase === 'end' ? board() : '<h2>⏳ 📺</h2>';
+    put(`<div dir="${dir}">${body}${btn('خروج', 'exit', 'btn-ghost')}</div>`);
+  }
+}
+let i1 = 0;
+async function tick() {
+  if (busy || !S.code) return; busy = true;
+  try {
+    G = await api('');
+    if (!G) return exit();
+    if (S.host && G.phase === 'play') {
+      const answered = Object.keys(G.ans?.[G.i] || {}).length, now = Date.now();
+      const stage = Math.min(3, Math.floor((now - G.started) / 5000));
+      // زنگ خطر: بعد از اولین جواب حداکثر ۱۰ ثانیه باقی می‌ماند
+      const end = answered && G.end - now > 10000 ? now + 10000 : G.end;
+      const done = now >= end || (active().length && active().every(([id]) => G.ans?.[G.i]?.[id]));
+      if (done) { G.phase = 'reveal'; await api('', 'PATCH', { phase: 'reveal' }); }
+      else if (stage !== G.stage || end !== G.end) { Object.assign(G, { stage, end }); await api('', 'PATCH', { stage, end }); }
+    }
+    render();
+  } catch (e) { console.warn(e); } finally { busy = false; }
+}
+function open() { menu.style.display = 'none'; app.classList.remove('hidden'); clearInterval(timer); timer = setInterval(tick, 700); shown = ''; S.code ? tick() : home(); }
+function exit() {
+  if (!S.host && S.id && G) api(`/players/${S.id}`, 'PATCH', { left: true }).catch(() => {});
+  clearInterval(timer); S = {}; G = null; save(); app.classList.add('hidden'); menu.style.display = 'flex';
+}
+const acts = {
+  async host() { S = { host: true, code: String(Math.floor(1000 + Math.random() * 9000)) }; await api('', 'PUT', fresh()); save(); i1 = 0; await tick(); },
+  async join() {
+    const code = wCode.value.trim(), name = wName.value.trim(), lang = wLang.value;
+    if (!name || !/^\d{4}$/.test(code)) return alert('کد و اسم را وارد کن');
+    S = { code }; const room = await api('');
+    if (!room) { S = {}; return alert('بازی پیدا نشد'); }
+    const old = Object.entries(room.players || {}).find(([, p]) => p.name === name);
+    if (old && !old[1].left) { S = {}; return alert('این اسم قبلاً وارد شده'); }
+    S = { code, lang, id: old ? old[0] : 'p' + Math.random().toString(36).slice(2, 9) };
+    await api(`/players/${S.id}`, 'PUT', { name }); save(); await tick();
+  },
+  start: () => start(0),
+  next: () => G.i < 14 ? start(G.i + 1) : api('', 'PATCH', { phase: 'end' }),
+  again: () => api('', 'PATCH', fresh()),
+  async pick(el) {
+    const c = el.dataset.c, q = G.deck[G.i];
+    await api(`/ans/${G.i}/${S.id}`, 'PUT', { c, p: c === q.c ? (40 - 10 * (G.stage || 0)) * (G.i >= 10 ? 2 : 1) : 0 });
+    await tick();
+  },
+  exit
+};
+app.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (el) Promise.resolve(acts[el.dataset.a](el)).catch(x => alert('خطا: ' + x.message)); });
+document.getElementById('wOpen').onclick = open;
+const code = new URLSearchParams(location.search).get('w');
+if (code) { if (S.code !== code || S.host) S = {}; open(); if (!S.code) home(code); }
+else if (S.code) open();
+if (SYM.length + FLAGS.length !== 150) console.warn('count', SYM.length + FLAGS.length);
+window.worldCount = [SYM.length, FLAGS.length, new Set(FLAGS).size];
+})();
+</script>
 </body>
+
 
 </html>
